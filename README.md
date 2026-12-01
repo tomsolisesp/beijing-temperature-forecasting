@@ -1,28 +1,28 @@
-# ¿Vale la pena usar una red neuronal para pronosticar la temperatura en Pekín?
+# Is a neural network worth using to forecast monthly temperatures in Beijing?
 
 **Tomás Solís**
 
-Si quiero estimar la temperatura media del próximo enero, puedo partir usando la de enero del año anterior. En este proyecto evalué cuánto aporta entrenar una red neuronal cuando ya existe esa referencia estacional.
+To estimate next January’s average temperature, a simple starting point is last January’s average. I tested how much a recurrent neural network improves on that seasonal baseline.
 
-![Temperaturas medias mensuales de Pekín y predicciones de la RNN para el mes siguiente durante el período de prueba](pronostico.png)
+![Observed monthly mean temperatures and one-month RNN forecasts in the Beijing test period](temperature-forecast.png)
 
-## Qué encontré
+## What I found
 
-En validación, la RNN simple redujo el error absoluto medio a un mes de 1,00 a 0,79 °C. Al evaluarla en los últimos 65 meses de la serie, la ventaja prácticamente desapareció. Esta es la comparación en ese período de prueba.
+During validation, the simple RNN reduced one-month mean absolute error (MAE) from 1.00 °C to 0.79 °C. When I tested it on the last 65 months of the series, that advantage nearly disappeared.
 
-| Pronóstico | Red seleccionada | Error medio absoluto de la red | Error medio absoluto de la referencia |
+| Forecast horizon | Selected network | Network test MAE | Seasonal baseline test MAE |
 |---|---|---:|---:|
-| Siguiente mes | RNN simple | 1,23 °C | 1,24 °C |
-| Próximos siete meses | LSTM | 1,31 °C | 1,27 °C |
+| Next month | Simple RNN | 1.23 °C | 1.24 °C |
+| Next seven months | LSTM | 1.31 °C | 1.27 °C |
 
-Para siete meses, el error resume los siete valores de cada pronóstico. Si tuviera que elegir un método con estos resultados, partiría con la referencia estacional. Es fácil de explicar y la ventaja de la RNN a un mes fue pequeña. Antes de justificar su uso, repetiría la comparación en varios períodos para ver si la mejora se mantiene.
+The seven-month error covers all seven values in each forecast. I would start with the seasonal baseline: it is easy to explain, and the RNN’s one-month advantage was only 0.01 °C in this test period. I would repeat the comparison across several periods before choosing a more complex model.
 
-## Cómo hice la comparación
+## How I compared the models
 
-Usé temperaturas diarias de Open-Meteo para Pekín entre 1990 y 2025 y calculé 432 promedios mensuales. Separé los datos en orden cronológico para entrenamiento (70 %), validación (15 %) y prueba (15 %). Ajusté el escalado con el período de entrenamiento y usé ventanas de 36 meses para comparar RNN, LSTM y GRU. El estudio cubre una ciudad y usa únicamente temperaturas pasadas.
+I used daily temperature data from Open-Meteo for Beijing from 1990 through 2025 to calculate 432 monthly means. I split them chronologically into training (70%), validation (15%), and test (15%) sets. I fitted the scaler on training data and used 36-month windows to compare a simple RNN, an LSTM, and a GRU. The study covers one city and uses past temperatures as its only input.
 
-[Ver el análisis y el código en Python](temperaturas.ipynb) · [Fuente de datos, Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
+[Explore the notebook](temperature-forecasting.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/tomsolisesp/beijing-temperature-forecasting/blob/main/temperature-forecasting.ipynb) · [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
 
-## Ejecutar en Google Colab
+## Running the notebook
 
-Descarga el notebook y ábrelo en Google Colab. Ejecuta las celdas en orden con conexión a internet para descargar los datos. El notebook registra las versiones usadas y fija la semilla de entrenamiento en 28.
+Open the notebook in Google Colab and run the cells in order with internet access to retrieve the weather data. The notebook records the library versions and uses a random seed of 28.
