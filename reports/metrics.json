@@ -1,0 +1,16 @@
+[
+  {
+    "model": "sarima",
+    "mae": 1.0858350415962934,
+    "rmse": 1.4697323405765446,
+    "predictions": 112,
+    "folds": 16
+  },
+  {
+    "model": "seasonal",
+    "mae": 1.307346685754391,
+    "rmse": 1.7110755298764353,
+    "predictions": 112,
+    "folds": 16
+  }
+]

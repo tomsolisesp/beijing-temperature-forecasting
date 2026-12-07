@@ -1,28 +1,35 @@
-# Is a neural network worth using to forecast monthly temperatures in Beijing?
+# Monthly temperature forecasting
 
-**Tomás Solís**
+An expanding-window comparison of seasonal persistence and SARIMA on Beijing monthly temperatures. The original RNN/LSTM/GRU notebook and its outputs remain unchanged; [the original study](docs/original-study.md) records historical results, not results from this refactor.
 
-To estimate next January’s average temperature, a simple starting point is last January’s average. I tested how much a recurrent neural network improves on that seasonal baseline.
+## Reproduce
 
-![Observed monthly mean temperatures and one-month RNN forecasts in the Beijing test period](temperature-forecast.png)
+```bash
+python3.11 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m forecasting.download
+python -m forecasting.backtest data/monthly.csv --initial 240 --step 12 --horizon 7
+python -m pytest -q
+```
 
-## What I found
+`reports/predictions.csv` records each forecast origin, target month and horizon. `metrics.json` and `comparison.png` are produced from those predictions. Each fold refits on strictly earlier observations; no random temporal splits or future scaling. SARIMA is fixed at (1,0,0)(1,1,0,12), not selected on the test period. Non-convergence fails explicitly.
 
-During validation, the simple RNN reduced one-month mean absolute error (MAE) from 1.00 °C to 0.79 °C. When I tested it on the last 65 months of the series, that advantage nearly disappeared.
+## Architecture
 
-| Forecast horizon | Selected network | Network test MAE | Seasonal baseline test MAE |
-|---|---|---:|---:|
-| Next month | Simple RNN | 1.23 °C | 1.24 °C |
-| Next seven months | LSTM | 1.31 °C | 1.27 °C |
+```mermaid
+flowchart LR
+ A[Open-Meteo daily data] --> B[Monthly series and validation]
+ B --> C[Expanding training windows]
+ C --> D[Seasonal baseline / SARIMA]
+ D --> E[Forecasts and observed holdout]
+ E --> F[MAE, RMSE and chart]
+```
 
-The seven-month error covers all seven values in each forecast. I would start with the seasonal baseline: it is easy to explain, and the RNN’s one-month advantage was only 0.01 °C in this test period. I would repeat the comparison across several periods before choosing a more complex model.
+Optional `forecasting.neural.recurrent` implements RNN, LSTM and GRU with train-only scaling. Install `requirements-neural.txt` to use it in `backtest(models=...)`; neural refits are deliberately not in the default quick run. The original notebook remains the source for the earlier network comparison.
 
-## How I compared the models
+## Interpretation and limitations
 
-I used daily temperature data from Open-Meteo for Beijing from 1990 through 2025 to calculate 432 monthly means. I split them chronologically into training (70%), validation (15%), and test (15%) sets. I fitted the scaler on training data and used 36-month windows to compare a simple RNN, an LSTM, and a GRU. The study covers one city and uses past temperatures as its only input.
+Overlapping horizons are correlated; the number of predictions is not the number of independent observations. Fixed SARIMA settings, one city and temperature-only inputs limit generalization. A synthetic test validates fold mechanics, not forecasting skill. Downloaded weather data can change with source revisions; retain provenance hashes. Do not interpret historical notebook scores as newly reproduced.
 
-[Explore the notebook](temperature-forecasting.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/tomsolisesp/beijing-temperature-forecasting/blob/main/temperature-forecasting.ipynb) · [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
-
-## Running the notebook
-
-Open the notebook in Google Colab and run the cells in order with internet access to retrieve the weather data. The notebook records the library versions and uses a random seed of 28.
+Weather data: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Original authorship and notebook outputs are preserved.
