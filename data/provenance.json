@@ -1,0 +1,5 @@
+{
+  "source": "https://archive-api.open-meteo.com/v1/archive?latitude=39.9042&longitude=116.4074&start_date=1990-01-01&end_date=2025-12-31&daily=temperature_2m_mean&timezone=GMT",
+  "sha256": "afd53a6111d297af8518aafaab043104146ddbb1769f2cbacbb1c98d142e53e2",
+  "attribution": "Weather data by Open-Meteo, CC BY 4.0"
+}
