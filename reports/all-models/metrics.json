@@ -1,0 +1,37 @@
+[
+  {
+    "model": "GRU",
+    "mae": 1.3608165632022495,
+    "rmse": 1.7034599821881555,
+    "predictions": 112,
+    "folds": 16
+  },
+  {
+    "model": "LSTM",
+    "mae": 1.3511156244040952,
+    "rmse": 1.6892762496188145,
+    "predictions": 112,
+    "folds": 16
+  },
+  {
+    "model": "SimpleRNN",
+    "mae": 1.1791682070537668,
+    "rmse": 1.5416951978810969,
+    "predictions": 112,
+    "folds": 16
+  },
+  {
+    "model": "sarima",
+    "mae": 1.0858350415962934,
+    "rmse": 1.4697323405765446,
+    "predictions": 112,
+    "folds": 16
+  },
+  {
+    "model": "seasonal",
+    "mae": 1.307346685754391,
+    "rmse": 1.7110755298764353,
+    "predictions": 112,
+    "folds": 16
+  }
+]

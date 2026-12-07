@@ -89,9 +89,16 @@ def main():
     parser.add_argument("--horizon", type=int, default=7)
     parser.add_argument("--step", type=int, default=12)
     parser.add_argument("--output", default="reports")
+    parser.add_argument("--neural", action="store_true", help="Also refit SimpleRNN, LSTM and GRU in each fold")
+    parser.add_argument("--epochs", type=int, default=30)
     a = parser.parse_args()
     data = pd.read_csv(a.csv, parse_dates=["date"]).set_index("date")["temperature"]
-    rows = backtest(data, a.horizon, a.initial, a.step)
+    models = {"seasonal": seasonal, "sarima": sarima}
+    if a.neural:
+        from functools import partial
+        from .neural import recurrent
+        models.update({name: partial(recurrent, architecture=name, epochs=a.epochs) for name in ("SimpleRNN", "LSTM", "GRU")})
+    rows = backtest(data, a.horizon, a.initial, a.step, models=models)
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
     rows.to_csv(out / "predictions.csv", index=False)
